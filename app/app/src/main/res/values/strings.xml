@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SRAND</string>
+
+    <!-- ================================================================
+         MENSAJE DE BIENVENIDA: sale solo la primera vez que se abre la app.
+         Cambia el texto entre <string ...> y </string>.
+         - Para un salto de línea escribe \n
+         - Para un apóstrofo escribe \'   (ejemplo: I\'m)
+         - Los emojis se pueden poner tal cual.
+         ================================================================ -->
+    <string name="welcome_title">¡Hola! 💙</string>
+    <string name="welcome_text">Aquí va tu mensaje.\n\n(Escríbelo en res/values/strings.xml, en welcome_text.)</string>
+    <string name="welcome_button">Conocer a SRAND</string>
+</resources>

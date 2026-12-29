@@ -1,57 +1,26 @@
-# Prerequisites
-*.d
+# --- Firmware (ESP-IDF) ---
+firmware/build/
+firmware/managed_components/
+firmware/sdkconfig.old
+firmware/sim/out/
+firmware/sim/*.exe
 
-# Object files
-*.o
-*.ko
-*.obj
-*.elf
+# --- App Android ---
+app/.gradle/
+app/.kotlin/
+app/.idea/
+app/build/
+app/app/build/
+app/local.properties
+*.iml
+captures/
 
-# Linker output
-*.ilk
-*.map
-*.exp
+# --- Binarios generados ---
+*.apk
+*.aab
 
-# Precompiled Headers
-*.gch
-*.pch
-
-# Libraries
-*.lib
-*.a
-*.la
-*.lo
-
-# Shared objects (inc. Windows DLLs)
-*.dll
-*.so
-*.so.*
-*.dylib
-
-/build/
-
-# Executables
-*.exe
-*.out
-*.app
-*.i*86
-*.x86_64
-*.hex
-
-# Debug files
-*.dSYM/
-*.su
-*.idb
-*.pdb
-
-# Kernel Module Compile Results
-*.mod*
-*.cmd
-.tmp_versions/
-modules.order
-Module.symvers
-Mkfile.old
-dkms.conf
-
-# debug information files
-*.dwo
+# --- Varios ---
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

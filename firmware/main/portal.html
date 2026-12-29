@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SRAND · WiFi</title>
+<style>
+  :root { --bg:#0f1115; --card:#191c22; --fg:#f2f3f5; --muted:#9aa0aa; --acc:#7cc4ff; --ok:#79e0a0; --err:#ff8a8a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width:420px; margin:0 auto; padding:24px 18px 40px; }
+  .eyes { display:flex; gap:18px; justify-content:center; margin:8px 0 16px; }
+  .eye { width:44px; height:50px; background:var(--fg); border-radius:16px; animation:blink 5s infinite; }
+  @keyframes blink { 0%,94%,100% { transform:scaleY(1);} 96% { transform:scaleY(.1);} }
+  h1 { font-size:22px; text-align:center; margin:0 0 4px; }
+  p.sub { text-align:center; color:var(--muted); margin:0 0 22px; font-size:15px; }
+  .card { background:var(--card); border-radius:16px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-size:14px; color:var(--muted); margin:6px 0; }
+  input, select { width:100%; padding:13px 12px; font-size:16px; border-radius:10px; border:1px solid #2c313a; background:#0f1115; color:var(--fg); }
+  .row { display:flex; gap:8px; align-items:center; }
+  .row input { flex:1; }
+  button { width:100%; padding:14px; font-size:16px; border:0; border-radius:12px; background:var(--acc); color:#08121c; font-weight:600; margin-top:14px; }
+  button.ghost { background:transparent; color:var(--acc); border:1px solid #2c313a; width:auto; padding:10px 12px; margin:0; font-size:14px; }
+  ul { list-style:none; margin:0; padding:0; max-height:260px; overflow:auto; }
+  li { padding:12px 8px; border-bottom:1px solid #262a32; display:flex; justify-content:space-between; cursor:pointer; }
+  li:last-child { border-bottom:0; }
+  li:active, li.sel { background:#222733; border-radius:8px; }
+  .muted { color:var(--muted); font-size:13px; }
+  .msg { text-align:center; margin-top:14px; min-height:20px; }
+  .ok { color:var(--ok); } .err { color:var(--err); }
+</style>
+</head>
+<body>
+<main>
+  <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+  <h1>¡Hola! Soy SRAND</h1>
+  <p class="sub">Dime a qué WiFi me conecto y me pongo a trabajar.</p>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <strong>Redes cercanas</strong>
+      <button class="ghost" id="rescan" type="button">Buscar</button>
+    </div>
+    <ul id="list"><li class="muted">Buscando redes…</li></ul>
+  </div>
+
+  <form class="card" id="form">
+    <label for="ssid">Nombre de la red (WiFi)</label>
+    <input id="ssid" autocomplete="off" autocapitalize="none" required maxlength="32">
+    <label for="pass">Contraseña</label>
+    <div class="row">
+      <input id="pass" type="password" autocomplete="off" autocapitalize="none" maxlength="64">
+      <button class="ghost" id="show" type="button">Ver</button>
+    </div>
+    <p class="muted">Solo funciona con WiFi de 2,4 GHz. La contraseña se guarda únicamente en SRAND.</p>
+    <button type="submit" id="save">Conectar</button>
+    <div class="msg" id="msg"></div>
+  </form>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+function bars(r){ return r > -55 ? '▂▄▆█' : r > -67 ? '▂▄▆' : r > -78 ? '▂▄' : '▂'; }
+async function scan(){
+  $('list').innerHTML = '<li class="muted">Buscando redes…</li>';
+  try {
+    const r = await fetch('/scan'); const nets = await r.json();
+    nets.sort((a,b) => b.rssi - a.rssi);
+    if (!nets.length) { $('list').innerHTML = '<li class="muted">No encuentro redes. Escribe el nombre a mano.</li>'; return; }
+    $('list').innerHTML = '';
+    for (const n of nets) {
+      const li = document.createElement('li');
+      const name = document.createElement('span'); name.textContent = n.ssid;
+      const info = document.createElement('span'); info.className = 'muted'; info.textContent = (n.lock ? '🔒 ' : '') + bars(n.rssi);
+      li.append(name, info);
+      li.onclick = () => { document.querySelectorAll('li').forEach(x => x.classList.remove('sel')); li.classList.add('sel'); $('ssid').value = n.ssid; $('pass').focus(); };
+      $('list').append(li);
+    }
+  } catch(e) { $('list').innerHTML = '<li class="muted">No he podido buscar redes. Escribe el nombre a mano.</li>'; }
+}
+$('rescan').onclick = scan;
+$('show').onclick = () => { const p = $('pass'); p.type = p.type === 'password' ? 'text' : 'password'; $('show').textContent = p.type === 'password' ? 'Ver' : 'Ocultar'; };
+$('form').onsubmit = async ev => {
+  ev.preventDefault();
+  $('save').disabled = true; $('msg').className = 'msg'; $('msg').textContent = 'Guardando…';
+  try {
+    const r = await fetch('/save', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ ssid: $('ssid').value, pass: $('pass').value }) });
+    if (!r.ok) throw new Error(await r.text());
+    $('msg').className = 'msg ok';
+    $('msg').textContent = '¡Guardado! Me reinicio y me conecto. Ya puedes cerrar esta página y volver a tu WiFi.';
+  } catch(e) {
+    $('msg').className = 'msg err'; $('msg').textContent = 'Algo ha fallado: ' + e.message; $('save').disabled = false;
+  }
+};
+scan();
+</script>
+</body>
+</html>

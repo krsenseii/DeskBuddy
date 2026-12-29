@@ -1,0 +1,6 @@
+## Componentes externos (se descargan solos al compilar)
+dependencies:
+  idf: ">=6.0"
+  espressif/cjson: "^1.7.19"
+  espressif/mdns: "^1.16.1"
+  espressif/qrcode: "^0.2.0"
